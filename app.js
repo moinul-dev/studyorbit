@@ -9,7 +9,8 @@ const todayKey=()=>dkey(new Date());
 const addDays=(key,n)=>{const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return dkey(d)};
 const fmtDate=key=>new Date(key+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
 const fmtMins=m=>m>=60?Math.floor(m/60)+'h '+(m%60?m%60+'m':''):Math.round(m)+'m';
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const systemReducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function motionOff(){try{return state&&state.profile&&state.profile.motion===false}catch(e){return systemReducedMotion}}
 const KEY='studyorbit.v1';
 const PALETTE=['#0e7c6b','#e4572e','#e9a13b','#3a6ea5','#8e5ea2','#c94f7c','#5b8c5a','#4361ee'];
 
@@ -59,7 +60,7 @@ function toast(msg,actionLabel,actionFn){
   $('#toastRoot').appendChild(el); setTimeout(()=>el.remove(),5200);
 }
 function animateCounters(){
-  if(reducedMotion)return;
+  if(motionOff())return;
   $$('.stat-num').forEach(el=>{
     const m=el.textContent.trim().match(/^(\d+)(.*)$/); if(!m||m[2].startsWith('/'))return;
     const target=+m[1],suffix=m[2]; if(target===0)return;
@@ -71,7 +72,7 @@ function animateCounters(){
   });
 }
 function confettiFrom(el){
-  if(reducedMotion||!el)return;
+  if(motionOff()||!el)return;
   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const colors=['#0e7c6b','#e4572e','#e9a13b','#3a6ea5','#c94f7c'];
   for(let i=0;i<16;i++){
@@ -240,7 +241,7 @@ function drawOrbit(){
     const W=rect.width,H=rect.height,cx=W/2+(mx-.5)*14,cy=H/2+(my-.5)*10;
     const dark=document.documentElement.dataset.theme==='dark';
     ctx.clearRect(0,0,W,H);
-    const t=reducedMotion?0:(now-t0)/1000;
+    const t=motionOff()?0:(now-t0)/1000;
     stars.forEach(st=>{const a=.18+.5*Math.abs(Math.sin(t*1.4+st.p));
       ctx.beginPath();ctx.arc(st.x*W,st.y*H,st.r,0,Math.PI*2);
       ctx.fillStyle=dark?'rgba(238,243,234,'+a+')':'rgba(180,130,40,'+(a*.55)+')';ctx.fill()});
@@ -278,7 +279,7 @@ function drawOrbit(){
     ctx.strokeStyle='rgba(233,161,59,.4)';ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle=dark?'#0f1a16':'#fffdf6';ctx.font='800 10px system-ui';ctx.textAlign='center';
     ctx.fillText('YOU',cx,cy+3.5);
-    if(!reducedMotion)orbitRAF=requestAnimationFrame(frame);
+    if(!motionOff())orbitRAF=requestAnimationFrame(frame);
   };
   stopOrbit(); orbitRAF=requestAnimationFrame(frame);
 }
@@ -712,6 +713,7 @@ function renderSettings(){
    +'<div class="field"><label for="pfName">Your name</label><input id="pfName" value="'+esc(p.name)+'" placeholder="e.g. Alex"></div>'
    +'<div class="field"><label for="pfGoal">Daily focus goal (minutes)</label><input id="pfGoal" type="number" min="15" max="720" step="5" value="'+p.dailyGoal+'"></div>'
    +'<div class="field"><label for="pfWeek">Week starts on</label><select id="pfWeek">'+[[1,'Monday'],[0,'Sunday'],[6,'Saturday']].map(([v,l])=>'<option value="'+v+'"'+(p.weekStart===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
+   +'<div class="field"><label for="pfMotion">Animations (orbit, counters)</label><select id="pfMotion">'+[['on','On — calm motion'],['off','Off — still']].map(([v,l])=>'<option value="'+v+'"'+(((p.motion===false)?'off':'on')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
    +'<button class="btn" id="pfSave" type="button">Save profile</button></div>'
    +'<div class="card"><h2>Subjects</h2><div id="subjectList">'
    +state.subjects.map(s=>'<div class="subject-row"><input type="color" value="'+s.color+'" data-color="'+s.id+'" aria-label="Colour for '+esc(s.name)+'">'
@@ -727,7 +729,7 @@ function renderSettings(){
    +'<button class="btn danger" id="wipeBtn" type="button">Clear all data</button></div></div></div>'
    +'<div class="card" style="margin-top:16px"><h2>Privacy, honestly</h2><p class="lede">StudyOrbit has no account, no server database and no tracking. Your tasks, notes and sessions live in this browser’s local storage. Clearing browser data erases them — export a backup now and then. Sounds are synthesized on your device; nothing is downloaded.</p></div>';
   $('#pfSave').onclick=()=>{p.name=$('#pfName').value.trim();
-    p.dailyGoal=Math.min(720,Math.max(15,+$('#pfGoal').value||120));p.weekStart=+$('#pfWeek').value;
+    p.dailyGoal=Math.min(720,Math.max(15,+$('#pfGoal').value||120));p.weekStart=+$('#pfWeek').value;p.motion=$('#pfMotion').value!=='off';
     save();toast('Profile saved.');};
   $$('#view [data-color]').forEach(el=>el.onchange=()=>{subject(el.dataset.color).color=el.value;save()});
   $$('#view [data-name]').forEach(el=>el.onchange=()=>{const s=subject(el.dataset.name);

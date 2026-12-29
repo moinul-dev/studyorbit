@@ -1,6 +1,6 @@
 /* StudyOrbit service worker — network-first so updates arrive immediately, cache for offline. */
-const CACHE = 'studyorbit-v6';
-const ASSETS = ['./', 'index.html', 'styles.css?v=6', 'app.js?v=6', 'manifest.webmanifest',
+const CACHE = 'studyorbit-v7';
+const ASSETS = ['./', 'index.html', 'styles.css?v=7', 'app.js?v=7', 'manifest.webmanifest',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
