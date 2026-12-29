@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyOrbit — Smart Student Planner</title>
+<meta name="description" content="StudyOrbit is a free, private student planner: tasks, week & month planner, focus timer with ambient sound, progress heatmap, notes and flashcards. No account, works offline, your data stays on your device.">
+<meta name="theme-color" content="#0e7c6b">
+<link rel="canonical" href="https://studyorbit.moinulstudio.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="StudyOrbit — Smart Student Planner">
+<meta property="og:description" content="Plan tasks, focus with a timer, track progress and revise with flashcards. Free, private, offline. No account needed.">
+<meta property="og:url" content="https://studyorbit.moinulstudio.xyz/">
+<meta property="og:image" content="https://studyorbit.moinulstudio.xyz/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<script>
+try{var t=localStorage.getItem('studyorbit.theme');if(t)document.documentElement.dataset.theme=t;
+else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="rail" aria-label="Primary">
+    <a class="brand" href="#" data-nav="dashboard" aria-label="StudyOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7" fill="currentColor"/><ellipse cx="24" cy="24" rx="20" ry="8.5" fill="none" stroke="currentColor" stroke-width="2.4" transform="rotate(-18 24 24)"/><circle cx="41" cy="16.5" r="3.4" fill="#e4572e"/></svg></span>
+      <span class="brand-text">Study<em>Orbit</em><small>Smart Student Planner</small></span>
+    </a>
+    <nav class="rail-nav" id="railNav"></nav>
+    <div class="rail-foot">
+      <button class="ghost-btn" id="paletteBtn" type="button">⌘K&nbsp; Command palette</button>
+      <button class="ghost-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      <p class="privacy-note">Private by design — everything is stored only in this browser. No account, no tracking.</p>
+    </div>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="paletteBtnM" type="button" aria-label="Open command palette">⌘K</button>
+      <div class="topbar-title" id="topTitle">Dashboard</div>
+      <button class="icon-btn only-mobile" id="themeBtnM" type="button" aria-label="Toggle light and dark theme"></button>
+    </header>
+    <section id="view" class="view" aria-live="polite"></section>
+    <footer class="foot">
+      <span>StudyOrbit · built by <a href="https://moinulstudio.xyz" rel="noopener">Moinul Studio</a></span>
+      <span>Your data never leaves this device.</span>
+    </footer>
+  </main>
+</div>
+
+<nav class="bottomnav" id="bottomNav" aria-label="Primary mobile"></nav>
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+<div id="selftestRoot"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
