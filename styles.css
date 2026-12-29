@@ -365,7 +365,7 @@ html[data-theme="dark"] .orbit-box{background:radial-gradient(circle at 50% 42%,
 }
 
 /* Calm motion pass (2026-12-29): slow, premium, no busy loops */
-.marquee-track{animation-duration:110s}
+.marquee-track{animation:none}
 .eyebrow,.meter>i,.nav-badge,.badge .medal,.countdown .days,.empty .big,.bottomnav button.active::after{animation:none}
 .brand-mark{animation-duration:60s}
 @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
