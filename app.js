@@ -63,7 +63,7 @@ function animateCounters(){
   $$('.stat-num').forEach(el=>{
     const m=el.textContent.trim().match(/^(\d+)(.*)$/); if(!m||m[2].startsWith('/'))return;
     const target=+m[1],suffix=m[2]; if(target===0)return;
-    const t0=performance.now(),dur=850;
+    const t0=performance.now(),dur=1500;
     const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
       el.textContent=Math.round(target*e)+suffix;
       if(k<1&&document.body.contains(el))requestAnimationFrame(step)};
@@ -249,13 +249,13 @@ function drawOrbit(){
       const ringR=Math.min(W,H)*(.16+i*.075), squash=.62;
       ctx.beginPath();ctx.ellipse(cx,cy,ringR,ringR*squash,-.32,0,Math.PI*2);
       ctx.strokeStyle=dark?'rgba(238,243,234,.16)':'rgba(28,43,37,.16)';ctx.lineWidth=1.2;ctx.stroke();
-      const ang=t*(.25-i*.028)+i*2.2;
+      const ang=t*(.085-i*.009)+i*2.2;
       const px=cx+Math.cos(ang)*ringR*Math.cos(-.32)-Math.sin(ang)*ringR*squash*Math.sin(-.32);
       const py=cy+Math.cos(ang)*ringR*Math.sin(-.32)+Math.sin(ang)*ringR*squash*Math.cos(-.32);
       const baseR=7+13*(item.mins/max);
       const cursorD=Math.hypot(px-mx*W,py-my*H);
       const boost=Math.max(0,1-cursorD/130);
-      const r=baseR*(1+boost*.45)+Math.sin(t*2.4+i*1.7)*.7;
+      const r=baseR*(1+boost*.45)+Math.sin(t*.9+i*1.7)*.7;
       const trail=trails[i]; trail.push({x:px,y:py}); if(trail.length>16)trail.shift();
       trail.forEach((pt,j)=>{ctx.beginPath();ctx.arc(pt.x,pt.y,Math.max(1,r*(j/trail.length)*.72),0,Math.PI*2);
         ctx.globalAlpha=(j/trail.length)*.20;ctx.fillStyle=item.s.color;ctx.fill();ctx.globalAlpha=1});
@@ -268,13 +268,13 @@ function drawOrbit(){
       ctx.fillText(item.s.name,px,py+r+14);
       orbitPlanets.push({id:item.s.id,x:px,y:py,r});
     });
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.35);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.12);
     for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(21,0);ctx.lineTo(28,0);
       ctx.strokeStyle='rgba(233,161,59,.55)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.stroke()}
     ctx.restore();
     ctx.save();ctx.shadowColor='#e9a13b';ctx.shadowBlur=20;
     ctx.beginPath();ctx.arc(cx,cy,17,0,Math.PI*2);ctx.fillStyle='#e9a13b';ctx.fill();ctx.restore();
-    ctx.beginPath();ctx.arc(cx,cy,24+Math.sin(t*2)*2,0,Math.PI*2);
+    ctx.beginPath();ctx.arc(cx,cy,24+Math.sin(t*.8)*2,0,Math.PI*2);
     ctx.strokeStyle='rgba(233,161,59,.4)';ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle=dark?'#0f1a16':'#fffdf6';ctx.font='800 10px system-ui';ctx.textAlign='center';
     ctx.fillText('YOU',cx,cy+3.5);
