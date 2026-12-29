@@ -63,7 +63,7 @@ function animateCounters(){
   $$('.stat-num').forEach(el=>{
     const m=el.textContent.trim().match(/^(\d+)(.*)$/); if(!m||m[2].startsWith('/'))return;
     const target=+m[1],suffix=m[2]; if(target===0)return;
-    const t0=performance.now(),dur=1500;
+    const t0=performance.now(),dur=1900;
     const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
       el.textContent=Math.round(target*e)+suffix;
       if(k<1&&document.body.contains(el))requestAnimationFrame(step)};
@@ -249,7 +249,7 @@ function drawOrbit(){
       const ringR=Math.min(W,H)*(.16+i*.075), squash=.62;
       ctx.beginPath();ctx.ellipse(cx,cy,ringR,ringR*squash,-.32,0,Math.PI*2);
       ctx.strokeStyle=dark?'rgba(238,243,234,.16)':'rgba(28,43,37,.16)';ctx.lineWidth=1.2;ctx.stroke();
-      const ang=t*(.085-i*.009)+i*2.2;
+      const ang=t*(.034-i*.004)+i*2.2;
       const px=cx+Math.cos(ang)*ringR*Math.cos(-.32)-Math.sin(ang)*ringR*squash*Math.sin(-.32);
       const py=cy+Math.cos(ang)*ringR*Math.sin(-.32)+Math.sin(ang)*ringR*squash*Math.cos(-.32);
       const baseR=7+13*(item.mins/max);
