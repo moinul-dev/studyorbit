@@ -1,5 +1,5 @@
 /* StudyOrbit service worker — cache the app shell for offline use. */
-const CACHE = 'studyorbit-v1';
+const CACHE = 'studyorbit-v2';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {

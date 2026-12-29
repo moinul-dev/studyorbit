@@ -58,6 +58,34 @@ function toast(msg,actionLabel,actionFn){
   if(actionLabel)el.querySelector('button').onclick=()=>{actionFn&&actionFn();el.remove()};
   $('#toastRoot').appendChild(el); setTimeout(()=>el.remove(),5200);
 }
+function animateCounters(){
+  if(reducedMotion)return;
+  $$('.stat-num').forEach(el=>{
+    const m=el.textContent.trim().match(/^(\d+)(.*)$/); if(!m||m[2].startsWith('/'))return;
+    const target=+m[1],suffix=m[2]; if(target===0)return;
+    const t0=performance.now(),dur=850;
+    const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+      el.textContent=Math.round(target*e)+suffix;
+      if(k<1&&document.body.contains(el))requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  });
+}
+function confettiFrom(el){
+  if(reducedMotion||!el)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const colors=['#0e7c6b','#e4572e','#e9a13b','#3a6ea5','#c94f7c'];
+  for(let i=0;i<16;i++){
+    const bit=document.createElement('span');bit.className='confetti-bit';
+    const sz=5+Math.random()*6;
+    bit.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+sz+'px;height:'+(sz*.55)+'px;background:'+colors[i%colors.length];
+    document.body.appendChild(bit);
+    const ang=Math.random()*Math.PI*2,dist=42+Math.random()*66;
+    bit.animate([
+      {transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},
+      {transform:'translate('+(Math.cos(ang)*dist-50)+'%,'+(Math.sin(ang)*dist+44)+'px) rotate('+(Math.random()*540-270)+'deg)',opacity:0}
+    ],{duration:680+Math.random()*320,easing:'cubic-bezier(.17,.84,.44,1)'}).onfinish=()=>bit.remove();
+  }
+}
 function openModal(html){
   const root=$('#modalRoot');
   root.innerHTML='<div class="overlay"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
@@ -86,7 +114,7 @@ function renderNav(){
   $$('[data-nav]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.nav)});
   $('#topTitle').textContent=(VIEWS.find(v=>v[0]===currentView)||[])[1]||'StudyOrbit';
 }
-function go(view){ currentView=view; stopOrbit(); renderNav(); RENDER[view](); $('#main').scrollTop=0; window.scrollTo(0,0); }
+function go(view){ currentView=view; stopOrbit(); renderNav(); RENDER[view](); animateCounters(); window.scrollTo(0,0); }
 function themeLabel(){ const d=document.documentElement.dataset.theme==='dark';
   $('#themeBtn').textContent=d?'☀ Light mode':'☾ Dark mode'; $('#themeBtnM').textContent=d?'☀':'☾'; }
 function toggleTheme(){ const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
@@ -104,7 +132,7 @@ function weekBars(){
   const days=[...Array(7)].map((_,i)=>addDays(todayKey(),i-6));
   const max=Math.max(30,...days.map(focusOn));
   return '<div class="bars">'+days.map(k=>{const m=focusOn(k);
-    return '<div class="bar'+(k===todayKey()?' today':'')+'"><b>'+(m?fmtMins(m):'')+'</b><i style="height:'+Math.max(3,m/max*82)+'%"></i><span>'+new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'narrow'})+'</span></div>'}).join('')+'</div>';
+    return '<div class="bar'+(k===todayKey()?' today':'')+'"><b>'+(m?fmtMins(m):'')+'</b><i style="height:'+Math.max(3,m/max*82)+'%;animation-delay:'+(days.indexOf(k)*0.08)+'s"></i><span>'+new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'narrow'})+'</span></div>'}).join('')+'</div>';
 }
 function taskRow(t,compact){
   const s=subject(t.subjectId), overdue=!t.done&&t.due&&t.due<todayKey(), isToday=t.due===todayKey();
@@ -133,7 +161,7 @@ function bindTaskRows(root,rerender){
     const t=state.tasks.find(x=>x.id===el.dataset.task); if(!t)return;
     el.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
       const act=b.dataset.act;
-      if(act==='toggle'){ t.done=!t.done; t.completedAt=t.done?Date.now():null;
+      if(act==='toggle'){ const wasDone=t.done; t.done=!t.done; if(t.done&&!wasDone)confettiFrom(b); t.completedAt=t.done?Date.now():null;
         if(t.done&&t.repeat&&t.repeat!=='none'&&t.due){ const next=addDays(t.due,t.repeat==='daily'?1:7);
           state.tasks.push({...JSON.parse(JSON.stringify(t)),id:uid(),done:false,due:next,completedAt:null,
             subtasks:(t.subtasks||[]).map(s=>({...s,id:uid(),done:false}))});
@@ -166,7 +194,8 @@ function renderDashboard(){
   const recentNotes=[...state.notes].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,3);
   const dateStr=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#view').innerHTML=
-   '<h1>'+greeting()+(name?', <em>'+esc(name)+'</em>':'')+'.</h1><p class="lede">'+dateStr+' · Here is your orbit for today.</p>'
+   '<div class="hero"><span class="eyebrow">◎ Study in orbit</span><h1 style="margin-top:14px">'+greeting()+(name?', <em>'+esc(name)+'</em>':'')+'.</h1><p class="lede">'+dateStr+' · Here is your orbit for today.</p></div>'
+   +'<div class="marquee" aria-hidden="true"><div class="marquee-track">'+('<span>Plan <b>✦</b></span><span>Focus <b>✦</b></span><span>Revise <b>✦</b></span><span>Repeat <b>✦</b></span><span>Free · Private · Offline <b>✦</b></span>').repeat(4)+'</div></div>'
    +'<div class="grid stats" style="margin-top:18px">'
    +'<div class="card"><div class="stat-num">'+fmtMins(focused)+'</div><div class="stat-label">Focused today</div><div class="meter"><i style="width:'+Math.min(100,focused/goal*100)+'%"></i></div><div class="stat-hint">Goal '+fmtMins(goal)+(focused>=goal?' · reached 🎉':' · '+fmtMins(goal-focused)+' to go')+'</div></div>'
    +'<div class="card"><div class="stat-num">'+doneToday+'/'+totalToday+'</div><div class="stat-label">Tasks today</div><div class="meter"><i style="width:'+(totalToday?doneToday/totalToday*100:0)+'%"></i></div><div class="stat-hint">'+dueToday.length+' still open</div></div>'
@@ -192,11 +221,11 @@ function renderDashboard(){
   const pb=$('#planBtn'); if(pb)pb.onclick=()=>planModal();
   $$('#view [data-note]').forEach(el=>el.onclick=()=>{noteOpenId=el.dataset.note;go('notes')});
   bindTaskRows($('#view'),renderDashboard);
-  drawOrbit();
+  drawOrbit(); animateCounters();
 }
 function drawOrbit(){
   const cv=$('#orbitCanvas'); if(!cv)return;
-  const ctx=cv.getContext('2d'); let mx=.5,my=.5,t0=performance.now();
+  const ctx=cv.getContext('2d'); let mx=.5,my=.5,t0=performance.now(); const trails=state.subjects.map(()=>[]); const stars=[...Array(46)].map(()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.5,p:Math.random()*6.28}));
   const resize=()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
     cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);return r};
   let rect=resize();
@@ -212,6 +241,9 @@ function drawOrbit(){
     const dark=document.documentElement.dataset.theme==='dark';
     ctx.clearRect(0,0,W,H);
     const t=reducedMotion?0:(now-t0)/1000;
+    stars.forEach(st=>{const a=.18+.5*Math.abs(Math.sin(t*1.4+st.p));
+      ctx.beginPath();ctx.arc(st.x*W,st.y*H,st.r,0,Math.PI*2);
+      ctx.fillStyle=dark?'rgba(238,243,234,'+a+')':'rgba(180,130,40,'+(a*.55)+')';ctx.fill()});
     orbitPlanets=[];
     totals.forEach((item,i)=>{
       const ringR=Math.min(W,H)*(.16+i*.075), squash=.62;
@@ -220,14 +252,28 @@ function drawOrbit(){
       const ang=t*(.25-i*.028)+i*2.2;
       const px=cx+Math.cos(ang)*ringR*Math.cos(-.32)-Math.sin(ang)*ringR*squash*Math.sin(-.32);
       const py=cy+Math.cos(ang)*ringR*Math.sin(-.32)+Math.sin(ang)*ringR*squash*Math.cos(-.32);
-      const r=7+13*(item.mins/max);
-      ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=item.s.color;ctx.fill();
+      const baseR=7+13*(item.mins/max);
+      const cursorD=Math.hypot(px-mx*W,py-my*H);
+      const boost=Math.max(0,1-cursorD/130);
+      const r=baseR*(1+boost*.45)+Math.sin(t*2.4+i*1.7)*.7;
+      const trail=trails[i]; trail.push({x:px,y:py}); if(trail.length>16)trail.shift();
+      trail.forEach((pt,j)=>{ctx.beginPath();ctx.arc(pt.x,pt.y,Math.max(1,r*(j/trail.length)*.72),0,Math.PI*2);
+        ctx.globalAlpha=(j/trail.length)*.20;ctx.fillStyle=item.s.color;ctx.fill();ctx.globalAlpha=1});
+      ctx.save();ctx.shadowColor=item.s.color;ctx.shadowBlur=12+boost*22;
+      ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=item.s.color;ctx.fill();ctx.restore();
+      if(boost>.25){ctx.beginPath();ctx.arc(px,py,r+5+boost*4,0,Math.PI*2);
+        ctx.strokeStyle=item.s.color;ctx.globalAlpha=boost*.8;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}
       ctx.beginPath();ctx.arc(px-r*.32,py-r*.32,r*.34,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill();
-      ctx.fillStyle=dark?'#eef3ea':'#1c2b25';ctx.font='700 11px system-ui';ctx.textAlign='center';
+      ctx.fillStyle=dark?'#eef3ea':'#1c2b25';ctx.font=(boost>.25?'800 12.5px':'700 11px')+' system-ui';ctx.textAlign='center';
       ctx.fillText(item.s.name,px,py+r+14);
       orbitPlanets.push({id:item.s.id,x:px,y:py,r});
     });
-    ctx.beginPath();ctx.arc(cx,cy,17,0,Math.PI*2);ctx.fillStyle='#e9a13b';ctx.fill();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.35);
+    for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(21,0);ctx.lineTo(28,0);
+      ctx.strokeStyle='rgba(233,161,59,.55)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.stroke()}
+    ctx.restore();
+    ctx.save();ctx.shadowColor='#e9a13b';ctx.shadowBlur=20;
+    ctx.beginPath();ctx.arc(cx,cy,17,0,Math.PI*2);ctx.fillStyle='#e9a13b';ctx.fill();ctx.restore();
     ctx.beginPath();ctx.arc(cx,cy,24+Math.sin(t*2)*2,0,Math.PI*2);
     ctx.strokeStyle='rgba(233,161,59,.4)';ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle=dark?'#0f1a16':'#fffdf6';ctx.font='800 10px system-ui';ctx.textAlign='center';
@@ -471,7 +517,7 @@ function renderFocus(){
   $('#view').innerHTML='<h1>Focus <em>timer</em></h1><p class="lede">One thing at a time. Press <b>Space</b> to start or pause.</p>'
    +'<div class="grid two" style="margin-top:16px"><div class="card focus-wrap">'
    +'<div class="seg" role="group" aria-label="Timer mode">'+modes.map(([m,mins,l])=>'<button type="button" data-mode="'+m+'" data-mins="'+mins+'" class="'+(timer.mode===m?'active':'')+'">'+l+'</button>').join('')+'</div>'
-   +'<div class="ring"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="88"/><circle class="prog" id="timerRing" cx="100" cy="100" r="88"/></svg>'
+   +'<div class="ring'+(timer.running?' running':'')+'"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="88"/><circle class="prog" id="timerRing" cx="100" cy="100" r="88"/></svg>'
    +'<div class="time"><b id="timerTime">25:00</b><span>'+(timer.mode==='focus'?'Focus':timer.mode==='short'?'Short break':'Long break')+'</span></div></div>'
    +'<div class="row" style="justify-content:center"><button class="btn coral" id="tToggle" type="button" style="min-width:140px">'+(timer.running?'⏸ Pause':'▶ Start focus')+'</button>'
    +'<button class="btn secondary" id="tReset" type="button">Reset</button><button class="btn secondary" id="tSkip" type="button">Skip ⏭</button></div>'
@@ -521,7 +567,7 @@ function renderProgress(){
   const heatStart=startOfWeek(addDays(todayKey(),-77));
   const heat=[...Array(84)].map((_,i)=>{const k=addDays(heatStart,i),m=focusOn(k);
     const lvl=m===0?0:m<25?1:m<50?2:m<90?3:4;
-    return '<i class="l'+lvl+'" title="'+fmtDate(k)+': '+fmtMins(m)+'"></i>'}).join('');
+    return '<i class="l'+lvl+'" style="animation-delay:'+(i*0.012)+'s" title="'+fmtDate(k)+': '+fmtMins(m)+'"></i>'}).join('');
   const badges=[
     ['🌱','First steps','Log your first focus session',state.sessions.length>=1],
     ['🔥','On fire','3-day focus streak',streak()>=3],
@@ -543,7 +589,7 @@ function renderProgress(){
    +'<div class="card"><h2>Focus heatmap<span class="sub">Last 12 weeks — darker means more focus</span></h2><div class="heat">'+heat+'</div></div>'
    +'<div class="card"><h2>Last 7 days</h2>'+weekBars()+'</div></div>'
    +'<div class="grid two" style="margin-top:16px">'
-   +'<div class="card"><h2>Time by subject</h2><div class="row" style="align-items:center"><svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Donut chart of focus time by subject">'+donut+'<text x="90" y="86" text-anchor="middle" font-family="Georgia" font-size="22" font-weight="700" fill="currentColor">'+fmtMins(total)+'</text><text x="90" y="106" text-anchor="middle" font-size="11" fill="currentColor">total focus</text></svg>'
+   +'<div class="card"><h2>Time by subject</h2><div class="row" style="align-items:center"><svg class="donut-svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Donut chart of focus time by subject">'+donut+'<text x="90" y="86" text-anchor="middle" font-family="Georgia" font-size="22" font-weight="700" fill="currentColor">'+fmtMins(total)+'</text><text x="90" y="106" text-anchor="middle" font-size="11" fill="currentColor">total focus</text></svg>'
    +'<div class="legend" style="flex-direction:column">'+bySubject.map(x=>'<span><span class="dot" style="background:'+x.s.color+'"></span>'+esc(x.s.name)+' · '+fmtMins(x.mins)+'</span>').join('')+'</div></div></div>'
    +'<div class="card"><h2>Subject mastery<span class="sub">Based on focus time invested</span></h2>'
    +bySubject.map(x=>'<div style="margin-bottom:12px"><div class="row between"><span><span class="dot" style="display:inline-block;background:'+x.s.color+'"></span> <b>'+esc(x.s.name)+'</b></span><small>'+fmtMins(x.mins)+'</small></div><div class="meter"><i style="width:'+(x.mins/maxSub*100)+'%;background:'+x.s.color+'"></i></div></div>').join('')

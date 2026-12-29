@@ -31,7 +31,9 @@ Plan tasks, run focus sessions, track progress, write notes and revise with flas
 - **Preferences** — name, daily goal, subjects with colours, week start,
   JSON export/import backup, restore demo, clear all data.
 - **PWA** — installable, works fully offline after first load.
-- Light + dark themes, mobile bottom navigation, keyboard focus states,
+- Animated "orbital poster" UI — living orbit canvas with planet trails and
+  cursor reactions, staggered entrances, animated charts/counters, confetti on
+  task completion; light + dark themes, mobile bottom navigation, focus states,
   reduced-motion support, dates/times in your own locale and timezone.
 
 ## Privacy
