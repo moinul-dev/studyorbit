@@ -249,7 +249,7 @@ function drawOrbit(){
       const ringR=Math.min(W,H)*(.16+i*.075), squash=.62;
       ctx.beginPath();ctx.ellipse(cx,cy,ringR,ringR*squash,-.32,0,Math.PI*2);
       ctx.strokeStyle=dark?'rgba(238,243,234,.16)':'rgba(28,43,37,.16)';ctx.lineWidth=1.2;ctx.stroke();
-      const ang=t*(.034-i*.004)+i*2.2;
+      const ang=t*(.10-i*.011)+i*2.2;
       const px=cx+Math.cos(ang)*ringR*Math.cos(-.32)-Math.sin(ang)*ringR*squash*Math.sin(-.32);
       const py=cy+Math.cos(ang)*ringR*Math.sin(-.32)+Math.sin(ang)*ringR*squash*Math.cos(-.32);
       const baseR=7+13*(item.mins/max);
