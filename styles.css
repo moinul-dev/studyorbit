@@ -371,3 +371,6 @@ html[data-theme="dark"] .orbit-box{background:radial-gradient(circle at 50% 42%,
 @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .view>*,.grid>.card,.grid>div{animation-duration:.85s}
 .ring.running{animation-duration:5s}
+
+.contact-btns{display:flex;gap:10px;flex-wrap:wrap;flex-basis:100%;margin-top:6px}.contact-btns a{text-decoration:none;display:inline-flex;align-items:center}
+@media(prefers-reduced-motion:reduce){.contact-btns a{animation:none;transition:none}}
